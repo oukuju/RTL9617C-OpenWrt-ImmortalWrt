@@ -83,20 +83,41 @@ env:
   # 【使用说明】
   #   - 每行一个套件模块，格式：「套件名|发布页说明」或单写「套件名」（免写 CONFIG_PACKAGE_ 前缀）
   #   - 新增：直接加一行库内套件名即自动编译入包；删除或行首加 # 即不编译；前加负号（如 -dnsmasq）可主动排除
-  #   - RTL9617C 底层硬件套件（rtl9617c-pon-control、rtl9617c-pe-offload、luci-app-rtl9617c-pon、luci-app-rtl9617c-qos-v2、
-  #     luci-app-rtl9617c-pe 以及各机型专属 FXS/rtw89/WFO 驱动）由 target/linux/rtl9617c/image/Makefile 自动选入
+  #   - RTL9617C 底层硬件套件（rtl9617c-pon-control、rtl9617c-pe-offload 及各机型 FXS/rtw89/WFO 驱动）由 target Makefile 自动选入；
+  #     但各 LuCI 管理界面（luci-app-rtl9617c-*）属于可选应用，不会自动进入固件，必须在下方 STD_MODULES 显式列出
+  #   - 默认主题已由 Argon 切换为 MaoFan（猫点饭）：luci-theme-maofan 等四件套由第 4 步自动外挂拉取源码编译，并自动设为默认界面
+  #   - 外挂自动补全：MaoFan 四件套恒自动拉取；luci-app-msd_lite 在 OpenWrt Feed 缺失时自动从 immortalwrt/luci 外挂补全
   #   - 下方 USB 蜂窝网卡驱动与 FTTR OLT 模块默认已注释（省时且防光猫分区超限），按需删除行首 '# ' 即可启用
   STD_PLUGINS_ENABLED: 'Y'       # 标准版 (Std) 模块清单总开关（Y = 启用 / N = 停用，仅保留 RTL9617C 原生光猫基础系统）
   PRO_PLUGINS_ENABLED: 'Y'       # 专业版 (Pro) 模块清单总开关（Y = 启用 / N = 停用）
 
   # 【Std 标准版模块清单】（Std 与 Pro 版均会包含）
   STD_MODULES: |
-    # --- 核心主题与常用工具 ---
-    luci-theme-argon|Argon 视觉主题（并设为默认界面；若 Feed 未收录则自动兜底拉取官方库）
+    # --- 核心主题：MaoFan（猫点饭）四件套（替代 Argon，并自动设为默认 LuCI 界面）---
+    luci-theme-maofan|MaoFan（猫点饭）现代极简主题 + 家庭网络仪表盘外壳（默认界面）
+    luci-app-maofan|MaoFan 家庭网络仪表盘（实时速率 / NAT 探测 / 终端详情 / 静态 IP）
+    maofan-data|MaoFan 数据采集后端（maofan-collector 守护进程 + rpcd 接口）
+    maofan-stun|MaoFan RFC 5780 双 Socket STUN NAT 探测工具（纯 C 静态，全架构零依赖）
+    # luci-theme-argon|Argon 视觉主题（已改用猫饭主题，停用；如需回退删本行 # 并注释上方四行）
+    # --- 常用工具 ---
     luci-app-ttyd|TTYD Web 网页终端机
     luci-i18n-ttyd-zh-cn|TTYD 简体中文语言包
     openssh-sftp-server|OpenSSH SFTP 文件传输服务
     coreutils-stty|GNU coreutils stty 串口/终端参数控制工具（Std/Pro 全版本内置，自动去重与防冲突）
+    # --- RTL9617C 光猫硬件管理界面套件（PON / PE / QoS-v2 / 多拨 / IPTV / FXS / 温度）---
+    luci-app-rtl9617c-pon|RTL9617C PON/ONU 配置与实时状态（Web 界面）
+    luci-app-rtl9617c-pe|RTL9617C PE0/PE1 协处理器看板与一键模式控制
+    luci-app-rtl9617c-qos-v2|RTL9617C 智能硬件流控 SQM v2（含 L7 DPI 引擎）
+    luci-app-rtl9617c-multiwan|RTL9617C 统一多 WAN / 端口 VLAN 绑定与策略分流
+    luci-app-rtl9617c-iptv-v2|RTL9617C IPTV v2 融合界面（组播转单播 / FCC 秒换台 / PE 硬件 M2U）
+    luci-app-rtl9617c-fxs|RTL9617C FXS 电话口诊断与语音管理（无电话口机型自动隐藏）
+    luci-app-rtl9617c-status-temp|RTL9617C SoC 实时温度挂件（状态 → 总览页，来自 rtl9617c_toys 源）
+    # --- IPTV 组播转单播工具（udpxy / msd_lite）及 IPTV v2 后端 ---
+    udpxy|udpxy 组播转 HTTP 单播代理
+    luci-app-udpxy|udpxy LuCI 配置界面
+    msd_lite|msd_lite 轻量级多路组播转单播代理
+    luci-app-msd_lite|msd_lite LuCI 配置界面（OpenWrt Feed 缺失时自动外挂补全）
+    rtp2httpd|rtp2httpd 原生 C 版 IPTV 流转发服务（IPTV v2 默认后端，Std/Pro 均编入）
     # luci-app-ddns|动态域名 DDNS LuCI 界面（可按需取消注释启用）
     # ddns-scripts|动态域名 DDNS 脚本（可按需取消注释启用）
     # --- RTL9617C 可选扩展硬件套件（默认注释；按需取消注释启用） ---
@@ -2656,6 +2677,83 @@ jobs:
             fi
           fi
 
+          # =====================================================================
+          # 外挂扩展包自动补全（MaoFan 猫点饭主题 + 跨平台缺失包自动外挂）
+          #   1) MaoFan 四件套：官方 Feed 未收录，直接从 huladabang/luci-theme-maofan 拉取 packages/ 源码编入固件
+          #      （luci-theme-maofan / luci-app-maofan / maofan-data / maofan-stun，依赖由 Kconfig 自动补全）
+          #   2) luci-app-msd_lite：ImmortalWrt Feed 自带；OpenWrt Feed 缺失时自动从 immortalwrt/luci 外挂补全
+          # =====================================================================
+          MAOFAN_REPO="https://github.com/huladabang/luci-theme-maofan.git"
+          echo "[外挂] 拉取 MaoFan 猫点饭主题源码: ${MAOFAN_REPO}"
+          rm -rf package/maofan /tmp/maofan_src
+          MAOFAN_OK=0
+          for attempt in 1 2 3; do
+            rm -rf /tmp/maofan_src
+            if timeout 180 git "${GIT_NET_OPTS[@]}" clone --depth 1 --single-branch "$MAOFAN_REPO" /tmp/maofan_src </dev/null; then
+              MAOFAN_OK=1; break
+            fi
+            echo "::warning::MaoFan 主题源码拉取失败 (第 ${attempt}/3 次)，稍后重试..."
+            sleep $((attempt * 4))
+          done
+          if [ "$MAOFAN_OK" = "1" ] && [ -d /tmp/maofan_src/packages ]; then
+            mkdir -p package/maofan
+            MAOFAN_INSTALLED=""
+            for mp in luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+              if [ -f "/tmp/maofan_src/packages/${mp}/Makefile" ]; then
+                cp -a "/tmp/maofan_src/packages/${mp}" "package/maofan/${mp}"
+                MAOFAN_INSTALLED="${MAOFAN_INSTALLED} ${mp}"
+              else
+                echo "::warning::MaoFan 主题仓库缺少子包 ${mp}/Makefile，已跳过"
+              fi
+            done
+            rm -rf package/maofan/.git /tmp/maofan_src
+            # 统一换行符（防 CRLF 破坏 shebang）并按目录约定补齐可执行位
+            find package/maofan -type f \( -name '*.sh' -o -name '*.uc' -o -name '*.js' -o -name '*.init' \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+            find package/maofan -type f \( -path '*/etc/uci-defaults/*' -o -path '*/etc/init.d/*' -o -path '*/usr/libexec/*' -o -path '*/usr/share/rpcd/*' -o -name '*.sh' \) -exec chmod 0755 {} + 2>/dev/null || true
+            if [ -n "$MAOFAN_INSTALLED" ]; then
+              echo "[OK] 已安装 MaoFan 猫点饭主题外挂包:${MAOFAN_INSTALLED}"
+              echo "MAOFAN_THEME_AVAILABLE=true" >> "$GITHUB_ENV"
+            else
+              rm -rf package/maofan
+              echo "::warning::MaoFan 主题仓库中未找到有效子包，本次回退 Bootstrap 原生界面"
+              echo "MAOFAN_THEME_AVAILABLE=false" >> "$GITHUB_ENV"
+            fi
+          else
+            rm -rf package/maofan /tmp/maofan_src
+            echo "::warning::MaoFan 猫点饭主题拉取失败，本次回退 Bootstrap 原生界面（不中断构建）"
+            echo "MAOFAN_THEME_AVAILABLE=false" >> "$GITHUB_ENV"
+          fi
+
+          # luci-app-msd_lite 跨平台自动补全：ImmortalWrt Feed 已收录，OpenWrt Feed 缺失时从 immortalwrt/luci 外挂
+          if grep -qE '^Package:[[:space:]]*luci-app-msd_lite$' feeds/*.index 2>/dev/null \
+            || [ -n "$(find -L feeds package -maxdepth 5 -type d -name 'luci-app-msd_lite' -print -quit 2>/dev/null)" ]; then
+            echo "[OK] 当前 Feeds 已收录 luci-app-msd_lite，无需外挂补全"
+          else
+            echo "[外挂] 当前 Feeds 未收录 luci-app-msd_lite（OpenWrt 侧常见），自动从 immortalwrt/luci 拉取补全..."
+            rm -rf package/luci-app-msd_lite /tmp/im_luci_msd
+            MSDL_OK=0
+            for attempt in 1 2 3; do
+              rm -rf /tmp/im_luci_msd
+              if timeout 180 git "${GIT_NET_OPTS[@]}" clone --depth 1 --filter=blob:none --sparse https://github.com/immortalwrt/luci.git /tmp/im_luci_msd </dev/null \
+                && timeout 120 git -C /tmp/im_luci_msd sparse-checkout set applications/luci-app-msd_lite >/dev/null 2>&1; then
+                MSDL_OK=1; break
+              fi
+              echo "::warning::luci-app-msd_lite 外挂拉取失败 (第 ${attempt}/3 次)，稍后重试..."
+              sleep $((attempt * 4))
+            done
+            if [ "$MSDL_OK" = "1" ] && [ -f /tmp/im_luci_msd/applications/luci-app-msd_lite/Makefile ]; then
+              cp -a /tmp/im_luci_msd/applications/luci-app-msd_lite package/luci-app-msd_lite
+              rm -rf package/luci-app-msd_lite/.git
+              # 外挂到 package/ 后原相对包含路径 ../../luci.mk 失效，改写为 feeds/luci/luci.mk
+              sed -i -E 's|^([[:space:]]*include[[:space:]]+)(\.\./)+luci\.mk\b|\1$(TOPDIR)/feeds/luci/luci.mk|' package/luci-app-msd_lite/Makefile
+              echo "[OK] 已外挂 luci-app-msd_lite -> package/luci-app-msd_lite"
+            else
+              rm -rf package/luci-app-msd_lite
+              echo "::warning::luci-app-msd_lite 外挂补全失败，本次固件将不含其 LuCI 界面（msd_lite 程序本体不受影响）"
+            fi
+            rm -rf /tmp/im_luci_msd
+          fi
+
           PREBUILT_YQ_USED="false"
           if [ "$NEED_NIKKI" = "true" ]; then
             ./scripts/feeds install -a -f -p nikki || true
@@ -2944,7 +3042,10 @@ jobs:
 
           if [ -f /etc/config/luci ]; then
             uci set luci.main.lang='zh_cn'
-            if [ "${ENABLE_ARGON}" = "Y" ] && [ -d /www/luci-static/argon ]; then
+            if [ -d /www/luci-static/maofan ]; then
+              uci set luci.themes.Maofan='/luci-static/maofan'
+              uci set luci.main.mediaurlbase='/luci-static/maofan'
+            elif [ "${ENABLE_ARGON}" = "Y" ] && [ -d /www/luci-static/argon ]; then
               uci set luci.main.mediaurlbase='/luci-static/argon'
             fi
             uci commit luci
@@ -3214,7 +3315,9 @@ jobs:
             } >> .config
 
             python3 - "$EN_STD_PLG" << 'PYEOF'
+          import glob
           import json
+          import os
           import re
           import sys
 
@@ -3234,6 +3337,35 @@ jobs:
               return m_st.group(1) if m_st else None
 
           lines, has_argon, pre_existing = [], False, []
+          # 自动补全依赖：为 Std 清单内每个 luci-app-* 自动匹配上游存在的简体中文语言包（luci-i18n-<app>-zh-cn）
+          indexed_pkgs = set()
+          for idx_name in (os.listdir("feeds") if os.path.isdir("feeds") else []):
+              if idx_name.endswith(".index"):
+                  try:
+                      indexed_pkgs.update(re.findall(r'^Package:\s*(\S+)', open(os.path.join("feeds", idx_name), encoding="utf-8", errors="ignore").read(), flags=re.M))
+                  except Exception:
+                      pass
+
+          def zh_i18n_exists(pkg_name: str, i18n_pkg: str) -> bool:
+              if i18n_pkg in indexed_pkgs:
+                  return True
+              # 兼容多种 feed 目录布局：feeds/<feed>/applications/<pkg>、feeds/<feed>/<pkg>、package/feeds/<feed>/<pkg>、package/<pkg>、package/maofan/<pkg>
+              patterns = (
+                  os.path.join("feeds", "*", "applications", pkg_name),
+                  os.path.join("feeds", "*", pkg_name),
+                  os.path.join("package", "feeds", "*", pkg_name),
+                  os.path.join("package", pkg_name),
+                  os.path.join("package", "maofan", pkg_name),
+              )
+              for base in [d for pat in patterns for d in glob.glob(pat)]:
+                  mk = os.path.join(base, "Makefile")
+                  po = os.path.join(base, "po", "zh_Hans")
+                  if os.path.isfile(mk) and os.path.isdir(po) and any(fn.endswith(".po") for fn in os.listdir(po)):
+                      return True
+              return False
+
+          listed_std = {m["pkg"] for m in std_mods}
+          auto_std_i18n = []
           if en_std == "Y":
               for m in std_mods:
                   pkg = m["pkg"]
@@ -3247,6 +3379,15 @@ jobs:
                       if pkg == "luci-theme-argon":
                           has_argon = True
                       lines.append(f"CONFIG_PACKAGE_{pkg}=y")
+                      if pkg.startswith("luci-app-"):
+                          i18n_pkg = f"luci-i18n-{pkg[len('luci-app-'):]}-zh-cn"
+                          if i18n_pkg not in listed_std and zh_i18n_exists(pkg, i18n_pkg):
+                              cfg_text = drop_pkg(cfg_text, i18n_pkg)
+                              lines.append(f"CONFIG_PACKAGE_{i18n_pkg}=y")
+                              listed_std.add(i18n_pkg)
+                              auto_std_i18n.append(i18n_pkg)
+              if auto_std_i18n:
+                  print(f"[OK] 已自动补全 Std 中文语言包依赖 ({len(auto_std_i18n)} 个): {', '.join(auto_std_i18n)}")
           if pre_existing:
               print(f"[INFO] 固件原配置已包含以下 Std 套件，已自动去重并统一规范为 =y: {', '.join(pre_existing)}")
 
@@ -4469,7 +4610,13 @@ jobs:
 
           variants = cfg["variants"].split()
           has_std, has_pro = "Std" in variants, "Pro" in variants
-          theme_desc = "`Argon` 现代化视觉界面" if cfg.get("enable_argon") == "Y" else "`Bootstrap` 官方原生界面"
+          _std_pkgs_cfg = {m.get("pkg") for m in cfg.get("std_modules", []) if not m.get("neg")}
+          if "luci-theme-maofan" in _std_pkgs_cfg:
+              theme_desc = "`MaoFan（猫点饭）` 现代极简主题 + 家庭网络仪表盘"
+          elif cfg.get("enable_argon") == "Y":
+              theme_desc = "`Argon` 现代化视觉界面"
+          else:
+              theme_desc = "`Bootstrap` 官方原生界面"
           lan_ip, hostname_val = cfg.get("lan_ip", ""), cfg.get("hostname", "")
           login_user = cfg["login_user"]
           has_custom_pass = any(m.get("has_custom_pass") == "yes" for m in metas)
