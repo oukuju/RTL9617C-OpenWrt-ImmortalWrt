@@ -59,22 +59,22 @@ env:
   # 三、编译机型（默认全部启用 RTL9617C 所有光猫机型；加上 # 或删行即停用）
   # ---------------------------------------------------------------------------
   # 格式：target/subtarget|profile_id(多代号用逗号分隔)|显示名称|硬件与特性备注
-  # 来源：target/linux/rtl9617c/image/Makefile（OpenWrt 与 ImmortalWrt 机型定义完全一致）
+  # 来源：target/linux/taurus/image/Makefile（OpenWrt 与 ImmortalWrt 机型定义完全一致）
   # 已与上游全量对齐（共 10 款）：补齐 PT1570-H10-CT（电信 CT 版）、TYFZA1 4GE / 2.5G ASIC / 4GE ASIC
   # 及 PT1570-R10 4GE 五个此前遗漏的机型；10 个 DTS 在两个主树均存在。
   # 编译触发时可用 devices 输入（单一或逗号分隔代号）按需筛选；SKIP_MISSING_DEVICE=Y 时
   # 某平台源码尚未收录的机型会自动略过并在发布页标注，不中断构建。
   DEVICES: |
-    rtl9617c/generic|youhua_pt1500_h10_2p5g|Youhua PT1500-H10 2.5G|RTL9617C · Linux 6.18 · 2.5G · FXS 语音电话口
-    rtl9617c/generic|youhua_pt1500_h01_2p5g|Youhua PT1500-H01 2.5G|RTL9617C · Linux 6.18 · 2.5G · 纯有线光猫
-    rtl9617c/generic|youhua_pt1570_h10_cu_2p5g|Youhua PT1570-H10-CU 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89)
-    rtl9617c/generic|youhua_pt1570_h10_ct_2p5g|Youhua PT1570-H10-CT 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · FXS 语音电话口（电信 CT 版）
-    rtl9617c/generic|tianyi_tyfza1_2p5g|Tianyi TYFZA1 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · WFO 硬件加速
-    rtl9617c/generic|tianyi_tyfza1_4ge|Tianyi TYFZA1 4GE|RTL9617C · Linux 6.18 · 4GE · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
-    rtl9617c/generic|tianyi_tyfza1_2p5g_asic|Tianyi TYFZA1 2.5G ASIC|RTL9617C · Linux 6.18 · 2.5G ASIC · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
-    rtl9617c/generic|tianyi_tyfza1_4ge_asic|Tianyi TYFZA1 4GE ASIC|RTL9617C · Linux 6.18 · 4GE ASIC · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
-    rtl9617c/generic|tianyi_tyfca1_2p5g|Tianyi TYFCA1 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · WFO 硬件加速（无 FXS 电话口）
-    rtl9617c/generic|youhua_pt1570_r10_4ge|Youhua PT1570-R10 4GE|RTL9617C · Linux 6.18 · 4GE · Wi-Fi 6 (rtw89) · WFO 硬件加速（无 FXS 电话口）
+    taurus/generic|youhua_pt1500_h10_2p5g|Youhua PT1500-H10 2.5G|RTL9617C · Linux 6.18 · 2.5G · FXS 语音电话口
+    taurus/generic|youhua_pt1500_h01_2p5g|Youhua PT1500-H01 2.5G|RTL9617C · Linux 6.18 · 2.5G · 纯有线光猫
+    taurus/generic|youhua_pt1570_h10_cu_2p5g|Youhua PT1570-H10-CU 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89)
+    taurus/generic|youhua_pt1570_h10_ct_2p5g|Youhua PT1570-H10-CT 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · FXS 语音电话口（电信 CT 版）
+    taurus/generic|tianyi_tyfza1_2p5g|Tianyi TYFZA1 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · WFO 硬件加速
+    taurus/generic|tianyi_tyfza1_4ge|Tianyi TYFZA1 4GE|RTL9617C · Linux 6.18 · 4GE · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
+    taurus/generic|tianyi_tyfza1_2p5g_asic|Tianyi TYFZA1 2.5G ASIC|RTL9617C · Linux 6.18 · 2.5G ASIC · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
+    taurus/generic|tianyi_tyfza1_4ge_asic|Tianyi TYFZA1 4GE ASIC|RTL9617C · Linux 6.18 · 4GE ASIC · Wi-Fi 6 (rtw89) · WFO 硬件加速 · FXS 语音电话口
+    taurus/generic|tianyi_tyfca1_2p5g|Tianyi TYFCA1 2.5G|RTL9617C · Linux 6.18 · 2.5G · Wi-Fi 6 (rtw89) · WFO 硬件加速（无 FXS 电话口）
+    taurus/generic|youhua_pt1570_r10_4ge|Youhua PT1570-R10 4GE|RTL9617C · Linux 6.18 · 4GE · Wi-Fi 6 (rtw89) · WFO 硬件加速（无 FXS 电话口）
 
   # ---------------------------------------------------------------------------
   # 四、编译格式、规格与产物控制
@@ -721,7 +721,7 @@ jobs:
                       t, st, prof_raw = [x.strip() for x in tok.split("/", 2)]
                       ts = f"{t}/{st}"
                   else:
-                      ts = "rtl9617c/generic"
+                      ts = "taurus/generic"
                       prof_raw = tok
                       if warn_default:
                           print(f"::warning::机型代号 '{tok}' 未登记于 env.DEVICES 且未指定平台，已默认归入 '{ts}'。", file=sys.stderr)
@@ -2570,7 +2570,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: wrt_src/dl
-          key: rtl9617c-dl-${{ matrix.job_slug }}-${{ steps.init.outputs.variants_slug }}-${{ steps.init.outputs.mod_hash }}-${{ hashFiles('wrt_src/feeds.conf.default', 'wrt_src/target/linux/rtl9617c/image/Makefile') }}
+          key: rtl9617c-dl-${{ matrix.job_slug }}-${{ steps.init.outputs.variants_slug }}-${{ steps.init.outputs.mod_hash }}-${{ hashFiles('wrt_src/feeds.conf.default', 'wrt_src/target/linux/taurus/image/Makefile') }}
           restore-keys: |
             rtl9617c-dl-${{ matrix.job_slug }}-${{ steps.init.outputs.variants_slug }}-${{ steps.init.outputs.mod_hash }}-
             rtl9617c-dl-${{ matrix.job_slug }}-${{ steps.init.outputs.variants_slug }}-
@@ -2656,13 +2656,13 @@ jobs:
             echo "[OK] 已执行 ./scripts/feeds install -a -f -p rtl9617c 强制覆盖硬件套件"
           fi
 
-          # 修正上游 target/linux/rtl9617c/image/Makefile 中误填源码目录名（conntrack-tools / mtr）导致 APK 多机型打包报 (no such package) 的问题
-          if [ -f target/linux/rtl9617c/image/Makefile ]; then
+          # 修正上游 target/linux/taurus/image/Makefile 中误填源码目录名（conntrack-tools / mtr）导致 APK 多机型打包报 (no such package) 的问题
+          if [ -f target/linux/taurus/image/Makefile ]; then
             python3 - << 'PYEOF'
           import os
           import re
 
-          mk_path = "target/linux/rtl9617c/image/Makefile"
+          mk_path = "target/linux/taurus/image/Makefile"
           # 仅匹配真实二进制 Package 名称（不含 Provides 虚拟名，避免 mtr-nojson 的 Provides: mtr 干扰替换导致 Kconfig 无法选中）
           pkg_set = set()
           for fn in (os.listdir("feeds") if os.path.isdir("feeds") else []):
@@ -3296,7 +3296,7 @@ jobs:
           read -r -a RAW_TARGET_ARR <<< "$TARGETS"
           read -r -a VARIANT_ARR <<< "$VARIANTS"
 
-          # 检索目标 image Makefile 及 *.mk（RTL9617C 的设备定义位于 target/linux/rtl9617c/image/Makefile）
+          # 检索目标 image Makefile 及 *.mk（RTL9617C 的设备定义位于 target/linux/taurus/image/Makefile）
           MK_FILES=()
           [ -f "target/linux/${TARGET_NAME}/image/${SUBTARGET_NAME}.mk" ] && MK_FILES+=("target/linux/${TARGET_NAME}/image/${SUBTARGET_NAME}.mk")
           [ -f "target/linux/${TARGET_NAME}/image/Makefile" ] && MK_FILES+=("target/linux/${TARGET_NAME}/image/Makefile")
